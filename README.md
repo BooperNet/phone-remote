@@ -75,7 +75,7 @@ other.
 6. **Route and Access**, in `infra`: add
    `control = { service = "http://control:8080" }` to `tunnel_routes` and
    apply. See the infra README.
-7. **Run.** `podman compose up -d --build`, then open
+7. **Run.** `podman compose up -d --build --force-recreate` (also how you deploy updates), then open
    <https://control.boopernet.dev> on the iPhone. Add it to the Home Screen
    for a full-screen pad.
 

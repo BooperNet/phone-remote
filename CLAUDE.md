@@ -19,6 +19,13 @@ non-obvious working conventions.
   launch the app, then `node scripts/smoke-local.mjs`. The smoke test really
   moves the cursor 40px and back. Fine to run, but say so.
 
+- **Deploy**: `podman compose up -d --build --force-recreate`. Without
+  `--force-recreate`, podman-compose rebuilds the image but keeps the old
+  container running. Then confirm the agent reconnected:
+  `podman logs phone-remote_control_1 | grep '"agent status"'`.
+- Gesture logic lives in `src/web/gestures.ts` (pure, tested in
+  `test/gestures.test.ts`). Keep DOM wiring in `main.ts` thin.
+
 ## Rules
 
 - **The protocol is defined twice**: `src/protocol.ts` (zod) and
