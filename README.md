@@ -83,16 +83,27 @@ other.
 
 - **One finger** moves the pointer, **tap** clicks, and **tap twice quickly**
   double-clicks.
+- **Tap, then touch again and hold or move** to drag. The second touch holds
+  the left button down until you lift. The pad's border turns green while
+  dragging.
 - A **two-finger tap** right-clicks and a **two-finger drag** scrolls. The
   direction can be inverted in Settings.
-- **Hold** keeps the left button down for drags. Tap it again to release.
-- **⌘ ⌥ ⌃ ⇧** are one-shot modifiers. Tap ⌘ and then type `c` for ⌘C.
+- **Three-finger swipe**, as on a MacBook trackpad:
+  - up: Mission Control (⌃↑)
+  - down: App Exposé (⌃↓)
+  - left/right: switch Space or full-screen app (⌃→ / ⌃←)
+
+  These send the default macOS keyboard shortcuts. If you've changed them in
+  System Settings → Keyboard → Keyboard Shortcuts → Mission Control, change
+  them back or the swipes won't do anything.
+- **‹ Tab / Tab ›** switch to the previous/next tab (⌃⇧⇥ / ⌃⇥).
+- **⌃** is a one-shot modifier for the next key or character.
 - **STOP** releases everything and disconnects.
 
 iOS limits: the software keyboard can't send function keys or hold a
-modifier, so modifiers are one-shot buttons. Dictation and other IME input
+modifier, so ⌃ is a one-shot button. Dictation and other IME input
 arrives when composition ends. Text is typed as Unicode, independent of the
-Mac's keyboard layout, but shortcuts (⌘ + letter) use US key positions.
+Mac's keyboard layout, but shortcuts (⌃ + letter) use US key positions.
 
 ## Operating
 

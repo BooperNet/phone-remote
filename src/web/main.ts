@@ -1,6 +1,4 @@
 import {
-  MAX_MOVE,
-  MAX_SCROLL,
   MAX_TEXT_LENGTH,
   SUBPROTOCOL,
   type BrowserMessage,
@@ -9,6 +7,7 @@ import {
   type ServiceToBrowser,
   type StatusMessage,
 } from "../protocol.ts";
+import { Touchpad } from "./gestures.ts";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const pad = $<HTMLElement>("pad");
@@ -17,7 +16,6 @@ const statusText = $<HTMLElement>("statusText");
 const notice = $<HTMLElement>("notice");
 const connectBtn = $<HTMLButtonElement>("connect");
 const stopBtn = $<HTMLButtonElement>("stop");
-const holdBtn = $<HTMLButtonElement>("hold");
 const kbd = $<HTMLTextAreaElement>("kbd");
 const speedInput = $<HTMLInputElement>("speed");
 const scrollSpeedInput = $<HTMLInputElement>("scrollSpeed");
@@ -184,116 +182,35 @@ render();
 
 // ----------------------------------------------------------------- touchpad
 
-type P = { x: number; y: number; sx: number; sy: number };
-const pointers = new Map<number, P>();
-let maxPointers = 0;
-let gestureStart = 0;
-let moved = false;
-let lastTapAt = 0;
-let accMove = { x: 0, y: 0 };
-let accScroll = { x: 0, y: 0 };
-let holding = false;
-const TAP_MS = 250;
-const TAP_SLOP = 10;
-const DOUBLE_TAP_MS = 350;
+const touchpad = new Touchpad(send, {
+  speed: () => +speedInput.value,
+  scroll: () => +scrollSpeedInput.value * (invertInput.checked ? -1 : 1),
+});
 
 pad.addEventListener("pointerdown", (e) => {
   pad.setPointerCapture(e.pointerId);
-  if (pointers.size === 0) {
-    maxPointers = 0;
-    moved = false;
-    gestureStart = performance.now();
-  }
-  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-  maxPointers = Math.max(maxPointers, pointers.size);
+  touchpad.down(e.pointerId, e.clientX, e.clientY, e.timeStamp);
   e.preventDefault();
 });
-
 pad.addEventListener("pointermove", (e) => {
-  const p = pointers.get(e.pointerId);
-  if (!p) return;
-  const dx = e.clientX - p.x;
-  const dy = e.clientY - p.y;
-  p.x = e.clientX;
-  p.y = e.clientY;
-  if (Math.hypot(p.x - p.sx, p.y - p.sy) > TAP_SLOP) moved = true;
-  if (pointers.size === 1 && maxPointers === 1) {
-    const speed = +speedInput.value;
-    const accel = 1 + Math.min(Math.hypot(dx, dy), 40) * 0.06;
-    accMove.x += dx * speed * accel;
-    accMove.y += dy * speed * accel;
-  } else if (pointers.size === 2) {
-    const k = (+scrollSpeedInput.value / 2) * (invertInput.checked ? -1 : 1);
-    accScroll.x += dx * k;
-    accScroll.y += dy * k;
-  }
+  touchpad.move(e.pointerId, e.clientX, e.clientY);
   e.preventDefault();
 });
+pad.addEventListener("pointerup", (e) => touchpad.up(e.pointerId, e.timeStamp));
+pad.addEventListener("pointercancel", () => touchpad.cancel());
+// Block iOS's own multi-finger gestures (e.g. three-finger undo) on the pad.
+pad.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
 
-function endPointer(e: PointerEvent) {
-  if (!pointers.delete(e.pointerId)) return;
-  if (pointers.size > 0) return;
-  const quick = performance.now() - gestureStart < TAP_MS;
-  if (!moved && quick) {
-    if (maxPointers === 1) {
-      const now = performance.now();
-      const double = now - lastTapAt < DOUBLE_TAP_MS;
-      send({ t: "click", button: "left", count: double ? 2 : 1 });
-      lastTapAt = double ? 0 : now;
-    } else if (maxPointers === 2) {
-      send({ t: "click", button: "right", count: 1 });
-    }
-  }
+function frame(t: number) {
+  touchpad.frame(t);
+  pad.classList.toggle("dragging", touchpad.dragging);
+  requestAnimationFrame(frame);
 }
-pad.addEventListener("pointerup", endPointer);
-pad.addEventListener("pointercancel", () => {
-  // The OS took the touch (e.g. a system gesture): drop everything held.
-  pointers.clear();
-  accMove = { x: 0, y: 0 };
-  accScroll = { x: 0, y: 0 };
-  if (holding) setHold(false);
-});
-
-const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
-function flush() {
-  const mx = Math.trunc(accMove.x);
-  const my = Math.trunc(accMove.y);
-  if (mx || my) {
-    send({ t: "move", dx: clamp(mx, MAX_MOVE), dy: clamp(my, MAX_MOVE) });
-    accMove.x -= mx;
-    accMove.y -= my;
-  }
-  const sx = Math.trunc(accScroll.x);
-  const sy = Math.trunc(accScroll.y);
-  if (sx || sy) {
-    send({ t: "scroll", dx: clamp(sx, MAX_SCROLL), dy: clamp(sy, MAX_SCROLL) });
-    accScroll.x -= sx;
-    accScroll.y -= sy;
-  }
-  requestAnimationFrame(flush);
-}
-requestAnimationFrame(flush);
-
-// ------------------------------------------------------------ click buttons
-
-for (const b of document.querySelectorAll<HTMLButtonElement>("[data-click]")) {
-  b.addEventListener("click", () => send({ t: "click", button: b.dataset.click as "left" | "right", count: 1 }));
-}
-
-function setHold(on: boolean) {
-  holding = on;
-  holdBtn.setAttribute("aria-pressed", String(on));
-  send({ t: "button", button: "left", down: on });
-}
-holdBtn.addEventListener("click", () => setHold(!holding));
+requestAnimationFrame(frame);
 
 function resetLocalInput() {
-  holding = false;
-  holdBtn.setAttribute("aria-pressed", "false");
   clearMods();
-  pointers.clear();
-  accMove = { x: 0, y: 0 };
-  accScroll = { x: 0, y: 0 };
+  touchpad.reset();
 }
 
 // ---------------------------------------------------------- keys and mods
@@ -319,7 +236,8 @@ function sendKey(key: KeyName, extra: Modifier[] = []) {
   clearMods();
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-key]")) {
-  b.addEventListener("click", () => sendKey(b.dataset.key as KeyName));
+  const preset = (b.dataset.mods?.split(",").filter(Boolean) ?? []) as Modifier[];
+  b.addEventListener("click", () => sendKey(b.dataset.key as KeyName, preset));
 }
 
 const PUNCT: Record<string, KeyName> = {
