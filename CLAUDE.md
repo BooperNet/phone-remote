@@ -18,6 +18,8 @@ non-obvious working conventions.
 - Local end to end: `npm run build:web`, `npm run dev:server` (background),
   launch the app, then `node scripts/smoke-local.mjs`. The smoke test really
   moves the cursor 40px and back. Fine to run, but say so.
+  `node scripts/modifier-check.mjs` (same setup) checks that no modifier stays
+  held after a shortcut. Run it after any change to key injection.
 
 - **Deploy**: `podman compose up -d --build --force-recreate`. Without
   `--force-recreate`, podman-compose rebuilds the image but keeps the old
@@ -27,6 +29,10 @@ non-obvious working conventions.
   `test/gestures.test.ts`). Keep DOM wiring in `main.ts` thin.
 
 ## Rules
+
+- Inject modifiers the way a real keyboard does: flagsChanged down, then the
+  key, then flagsChanged up. Flags on the key event alone leave ⌃ "held" in
+  the HID state, which turns clicks into right clicks.
 
 - **The protocol is defined twice**: `src/protocol.ts` (zod) and
   `mac-agent/Sources/AgentCore/Protocol.swift` + `KeyMap.swift`. Change both

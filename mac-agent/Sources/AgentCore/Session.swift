@@ -8,6 +8,8 @@ public protocol InputSink: AnyObject {
     func scroll(dx: Int, dy: Int)
     func type(_ text: String)
     func key(_ k: KeyName, mods: Set<Modifier>)
+    /// Force every modifier key up (safety net against a stuck ⌃/⌘/⌥/⇧).
+    func releaseModifiers()
 }
 
 /// Applies service messages to an InputSink while enforcing the safety rules:
@@ -89,6 +91,7 @@ public final class AgentSession {
     public func releaseAll() {
         for b in held.sorted(by: { $0.rawValue < $1.rawValue }) { sink.button(b, down: false) }
         held.removeAll()
+        sink.releaseModifiers()
     }
 
     private func setSession(_ active: Bool) {

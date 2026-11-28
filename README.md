@@ -46,7 +46,8 @@ Local end to end, without Cloudflare:
 npm run build:web
 npm run dev:server        # AUTH_MODE=dev, loopback only, serves dist/web on :8080
 open "$HOME/Applications/Booper Remote.app"
-node scripts/smoke-local.mjs   # moves the cursor 40px and back
+node scripts/smoke-local.mjs     # moves the cursor 40px and back
+node scripts/modifier-check.mjs  # no modifier stays held after a shortcut
 ```
 
 Open <http://127.0.0.1:8080> on the Mac to try the UI with a mouse. The dev

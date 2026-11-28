@@ -52,6 +52,8 @@ final class FakeSink: InputSink {
     func scroll(dx: Int, dy: Int) { log.append("scroll \(dx) \(dy)") }
     func type(_ text: String) { log.append("type \(text)") }
     func key(_ k: KeyName, mods: Set<Modifier>) { log.append("key \(k.rawValue)") }
+    var modifierReleases = 0
+    func releaseModifiers() { modifierReleases += 1 }
 }
 
 @Suite struct SessionTests {
@@ -103,6 +105,23 @@ final class FakeSink: InputSink {
             action(s)
             #expect(sink.log.last == "right up")
             #expect(s.held.isEmpty)
+        }
+    }
+
+    @Test func everyReleasePathAlsoReleasesModifiers() {
+        for action in [
+            { (s: AgentSession) in s.handle(.release) },
+            { (s: AgentSession) in s.handle(.session(active: false)) },
+            { (s: AgentSession) in s.disconnected() },
+            { (s: AgentSession) in s.paused = true },
+            { (s: AgentSession) in s.permitted = false },
+        ] {
+            let (s, sink) = make()
+            s.handle(.session(active: true))
+            s.handle(.key(.tab, mods: [.ctrl]))
+            let before = sink.modifierReleases
+            action(s)
+            #expect(sink.modifierReleases > before)
         }
     }
 
