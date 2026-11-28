@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+# Swift
+mac-agent/.build/
+mac-agent/build/
+*.app
+*.p12
+*.pem
+.DS_Store
