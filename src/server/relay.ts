@@ -59,8 +59,10 @@ export class Relay {
   private session: BrowserSession | null = null;
   private nextId = 1;
   private readonly now: () => number;
+  private readonly opts: RelayOptions;
 
-  constructor(private readonly opts: RelayOptions) {
+  constructor(opts: RelayOptions) {
+    this.opts = opts;
     this.now = opts.now ?? Date.now;
   }
 

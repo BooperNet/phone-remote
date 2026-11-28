@@ -2,12 +2,14 @@
 export class TokenBucket {
   private tokens: number;
   private last: number;
+  private readonly capacity: number;
+  private readonly refillPerSec: number;
+  private readonly now: () => number;
 
-  constructor(
-    private readonly capacity: number,
-    private readonly refillPerSec: number,
-    private readonly now: () => number = Date.now,
-  ) {
+  constructor(capacity: number, refillPerSec: number, now: () => number = Date.now) {
+    this.capacity = capacity;
+    this.refillPerSec = refillPerSec;
+    this.now = now;
     this.tokens = capacity;
     this.last = now();
   }

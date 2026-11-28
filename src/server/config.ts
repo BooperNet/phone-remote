@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 export interface Config {
   host: string;
@@ -40,8 +41,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     auth = { mode: "dev", email: env.DEV_EMAIL ?? "dev@localhost" };
   } else if (mode === "access") {
-    const allowed = required(env, "ALLOWED_EMAILS")
-      .split(",")
+    const allowed = fromEnvOrFile(env, "ALLOWED_EMAILS")
+      .split(/[\s,]+/)
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
     if (allowed.length === 0) throw new Error("ALLOWED_EMAILS is empty");
@@ -67,6 +68,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     publicOrigin: required(env, "PUBLIC_ORIGIN").replace(/\/$/, ""),
     auth,
     agentTokenSha256,
-    webRoot: env.WEB_ROOT ?? new URL("../../web/", import.meta.url).pathname,
+    webRoot: resolve(env.WEB_ROOT ?? new URL("../../web/", import.meta.url).pathname),
   };
 }
