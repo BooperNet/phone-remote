@@ -21,14 +21,8 @@
     <p id="notice" class="notice" hidden></p>
 
     <main id="pad" class="pad" aria-label="Touchpad">
-      <span class="pad-hint">1 finger: move · tap: click · 2 fingers: scroll · 2-finger tap: right-click</span>
+      <span class="pad-hint">tap: click · tap + hold: drag · 2 fingers: scroll / tap = right-click · 3 fingers: ↑ Mission Control · ↓ App windows · ←→ Spaces</span>
     </main>
-
-    <section class="row buttons">
-      <button class="btn" data-click="left">Left</button>
-      <button class="btn" id="hold" aria-pressed="false">Hold</button>
-      <button class="btn" data-click="right">Right</button>
-    </section>
 
     <section class="row keys">
       <button class="btn k" data-key="escape">esc</button>
@@ -37,15 +31,13 @@
       <button class="btn k" data-key="up">↑</button>
       <button class="btn k" data-key="down">↓</button>
       <button class="btn k" data-key="right">→</button>
-      <button class="btn k" data-key="delete">⌫</button>
       <button class="btn k" data-key="return">⏎</button>
     </section>
 
     <section class="row mods">
-      <button class="btn k mod" data-mod="cmd" aria-pressed="false">⌘</button>
-      <button class="btn k mod" data-mod="alt" aria-pressed="false">⌥</button>
-      <button class="btn k mod" data-mod="ctrl" aria-pressed="false">⌃</button>
-      <button class="btn k mod" data-mod="shift" aria-pressed="false">⇧</button>
+      <button class="btn k" data-key="tab" data-mods="ctrl,shift" title="Previous tab (⌃⇧⇥)">‹ Tab</button>
+      <button class="btn k" data-key="tab" data-mods="ctrl" title="Next tab (⌃⇥)">Tab ›</button>
+      <button class="btn k" data-key="z" data-mods="cmd" title="Undo (⌘Z)">⌘Z</button>
       <label class="kbd">
         <span class="sr">Type here</span>
         <textarea id="kbd" rows="1" placeholder="⌨ Type…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></textarea>

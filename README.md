@@ -46,7 +46,8 @@ Local end to end, without Cloudflare:
 npm run build:web
 npm run dev:server        # AUTH_MODE=dev, loopback only, serves dist/web on :8080
 open "$HOME/Applications/Booper Remote.app"
-node scripts/smoke-local.mjs   # moves the cursor 40px and back
+node scripts/smoke-local.mjs     # moves the cursor 40px and back
+node scripts/modifier-check.mjs  # no modifier stays held after a shortcut
 ```
 
 Open <http://127.0.0.1:8080> on the Mac to try the UI with a mouse. The dev
@@ -75,7 +76,7 @@ other.
 6. **Route and Access**, in `infra`: add
    `control = { service = "http://control:8080" }` to `tunnel_routes` and
    apply. See the infra README.
-7. **Run.** `podman compose up -d --build`, then open
+7. **Run.** `podman compose up -d --build --force-recreate` (also how you deploy updates), then open
    <https://control.boopernet.dev> on the iPhone. Add it to the Home Screen
    for a full-screen pad.
 
@@ -83,16 +84,27 @@ other.
 
 - **One finger** moves the pointer, **tap** clicks, and **tap twice quickly**
   double-clicks.
+- **Tap, then touch again and hold or move** to drag. The second touch holds
+  the left button down until you lift. The pad's border turns green while
+  dragging.
 - A **two-finger tap** right-clicks and a **two-finger drag** scrolls. The
   direction can be inverted in Settings.
-- **Hold** keeps the left button down for drags. Tap it again to release.
-- **⌘ ⌥ ⌃ ⇧** are one-shot modifiers. Tap ⌘ and then type `c` for ⌘C.
+- **Three-finger swipe**, as on a MacBook trackpad:
+  - up: Mission Control (⌃↑)
+  - down: App Exposé (⌃↓)
+  - left/right: switch Space or full-screen app (⌃→ / ⌃←)
+
+  These send the default macOS keyboard shortcuts. If you've changed them in
+  System Settings → Keyboard → Keyboard Shortcuts → Mission Control, change
+  them back or the swipes won't do anything.
+- **‹ Tab / Tab ›** switch to the previous/next tab (⌃⇧⇥ / ⌃⇥).
+- **⌘Z** undoes.
 - **STOP** releases everything and disconnects.
 
-iOS limits: the software keyboard can't send function keys or hold a
-modifier, so modifiers are one-shot buttons. Dictation and other IME input
+iOS limits: the software keyboard can't send function keys or modifiers,
+so shortcuts are dedicated buttons. Dictation and other IME input
 arrives when composition ends. Text is typed as Unicode, independent of the
-Mac's keyboard layout, but shortcuts (⌘ + letter) use US key positions.
+Mac's keyboard layout, but shortcut buttons (⌘Z) use US key positions.
 
 ## Operating
 

@@ -39,6 +39,7 @@ final class CGInputSink: InputSink {
         case nil: (type, button) = (.mouseMoved, .left)
         }
         let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: p, mouseButton: button)
+        e?.flags = [] // remote pointer events never carry modifiers
         e?.setIntegerValueField(.mouseEventDeltaX, value: Int64(dx))
         e?.setIntegerValueField(.mouseEventDeltaY, value: Int64(dy))
         e?.post(tap: .cghidEventTap)
@@ -53,6 +54,7 @@ final class CGInputSink: InputSink {
         }
         let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: location,
                         mouseButton: b == .left ? .left : .right)
+        e?.flags = [] // never a ⌃-click by accident
         e?.setIntegerValueField(.mouseEventClickState, value: clickState)
         e?.post(tap: .cghidEventTap)
     }
@@ -91,22 +93,47 @@ final class CGInputSink: InputSink {
         }
     }
 
+    /// Left-hand modifier keys (virtual key code, flag), in press order.
+    private static let modifierKeys: [(Modifier, CGKeyCode, CGEventFlags)] = [
+        (.ctrl, 59, .maskControl), (.alt, 58, .maskAlternate), (.shift, 56, .maskShift), (.cmd, 55, .maskCommand),
+    ]
+
+    private func postModifier(_ code: CGKeyCode, down: Bool, flags: CGEventFlags) {
+        let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down)
+        e?.type = .flagsChanged
+        e?.flags = flags
+        e?.post(tap: .cghidEventTap)
+    }
+
     func key(_ k: KeyName, mods: Set<Modifier>) {
-        var flags: CGEventFlags = []
-        if mods.contains(.cmd) { flags.insert(.maskCommand) }
-        if mods.contains(.shift) { flags.insert(.maskShift) }
-        if mods.contains(.alt) { flags.insert(.maskAlternate) }
-        if mods.contains(.ctrl) { flags.insert(.maskControl) }
+        // Behave like a real keyboard: press the modifiers, press and release the
+        // key, then release the modifiers. Setting flags on the key event alone
+        // left the HID system state believing ⌃ was still held, which turned
+        // every later click into a ⌃-click (a right click).
+        let used = Self.modifierKeys.filter { mods.contains($0.0) }
+        var held: CGEventFlags = []
+        for (_, code, flag) in used {
+            held.insert(flag)
+            postModifier(code, down: true, flags: held)
+        }
+        var flags = held
         if [.left, .right, .up, .down, .home, .end, .pageUp, .pageDown, .forwardDelete].contains(k) {
             flags.insert(.maskSecondaryFn)
             if [.left, .right, .up, .down].contains(k) { flags.insert(.maskNumericPad) }
         }
-        // Press and release atomically; modifiers ride on flags, so nothing can stick.
         for down in [true, false] {
             let e = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(k.keyCode), keyDown: down)
             e?.flags = flags
             e?.post(tap: .cghidEventTap)
         }
+        for (_, code, flag) in used.reversed() {
+            held.remove(flag)
+            postModifier(code, down: false, flags: held)
+        }
+    }
+
+    func releaseModifiers() {
+        for (_, code, _) in Self.modifierKeys { postModifier(code, down: false, flags: []) }
     }
 }
 
