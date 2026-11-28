@@ -103,6 +103,7 @@ Mac's keyboard layout, but shortcuts (⌘ + letter) use US key positions.
 | Disable the service | `podman compose down` |
 | Rotate the agent credential | `scripts/pair.sh`, then `podman compose up -d --force-recreate` |
 | Revoke browser access | Remove the email from the Access allowlist (infra) and the `phone_remote_allowed_emails` secret; revoke sessions in Zero Trust → Users |
+| Granted, but the menu still says NOT granted | Quit and reopen the app. It polls the permission live, but older builds only read it at launch |
 | Permission lost (e.g. after a macOS update) | Menu → "Accessibility: NOT granted — Open Settings…" and re-enable it. If the app is listed but doesn't work, remove it with `–` and relaunch |
 | Agent shows "Not paired" | No token in Keychain: run `scripts/pair.sh` |
 | Check status | Menu bar icon: outline = connected, filled = controlling, orange = paused, dim = no service. `podman logs <container>` |

@@ -112,7 +112,10 @@ final class CGInputSink: InputSink {
 
 enum Permission {
     /// Event posting is governed by the Accessibility privacy setting.
-    static var granted: Bool { CGPreflightPostEventAccess() }
+    /// CGPreflightPostEventAccess() caches its first answer for the life of the
+    /// process, so a grant made while the app runs went unnoticed until relaunch.
+    /// AXIsProcessTrusted() reflects changes live, so poll both.
+    static var granted: Bool { AXIsProcessTrusted() || CGPreflightPostEventAccess() }
     /// Shows the system prompt (once) and adds the app to the Accessibility list.
     @discardableResult static func request() -> Bool { CGRequestPostEventAccess() }
     static func openSettings() {
