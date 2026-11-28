@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#111318" />
+    <title>Booper Remote</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="status" id="status" aria-live="polite">
+        <span class="dot" id="dot"></span><span id="statusText">Disconnected</span>
+      </div>
+      <button id="connect" class="btn">Connect</button>
+      <button id="stop" class="btn stop" title="Release everything and disconnect">STOP</button>
+    </header>
+
+    <p id="notice" class="notice" hidden></p>
+
+    <main id="pad" class="pad" aria-label="Touchpad">
+      <span class="pad-hint">1 finger: move · tap: click · 2 fingers: scroll · 2-finger tap: right-click</span>
+    </main>
+
+    <section class="row buttons">
+      <button class="btn" data-click="left">Left</button>
+      <button class="btn" id="hold" aria-pressed="false">Hold</button>
+      <button class="btn" data-click="right">Right</button>
+    </section>
+
+    <section class="row keys">
+      <button class="btn k" data-key="escape">esc</button>
+      <button class="btn k" data-key="tab">⇥</button>
+      <button class="btn k" data-key="left">←</button>
+      <button class="btn k" data-key="up">↑</button>
+      <button class="btn k" data-key="down">↓</button>
+      <button class="btn k" data-key="right">→</button>
+      <button class="btn k" data-key="delete">⌫</button>
+      <button class="btn k" data-key="return">⏎</button>
+    </section>
+
+    <section class="row mods">
+      <button class="btn k mod" data-mod="cmd" aria-pressed="false">⌘</button>
+      <button class="btn k mod" data-mod="alt" aria-pressed="false">⌥</button>
+      <button class="btn k mod" data-mod="ctrl" aria-pressed="false">⌃</button>
+      <button class="btn k mod" data-mod="shift" aria-pressed="false">⇧</button>
+      <label class="kbd">
+        <span class="sr">Type here</span>
+        <textarea id="kbd" rows="1" placeholder="⌨ Type…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></textarea>
+      </label>
+    </section>
+
+    <details class="settings">
+      <summary>Settings</summary>
+      <label>Pointer speed <input id="speed" type="range" min="0.5" max="4" step="0.1" value="1.6" /></label>
+      <label>Scroll speed <input id="scrollSpeed" type="range" min="0.5" max="6" step="0.1" value="2" /></label>
+      <label><input id="invert" type="checkbox" /> Invert scroll direction</label>
+    </details>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

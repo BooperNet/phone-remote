@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist/server",
+    "rootDir": "src",
+    "lib": ["ES2023"]
+  },
+  "include": ["src/server", "src/protocol.ts"]
+}

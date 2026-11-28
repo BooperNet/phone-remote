@@ -9,3 +9,4 @@ mac-agent/build/
 *.p12
 *.pem
 .DS_Store
+.dev/

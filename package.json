@@ -1,0 +1,33 @@
+{
+  "name": "phone-remote",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "vite",
+    "dev:server": "AUTH_MODE=dev DEV_EMAIL=dev@localhost HOST=127.0.0.1 PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://127.0.0.1:8080} AGENT_TOKEN_SHA256_FILE=.dev/agent-token.sha256 WEB_ROOT=dist/web node --watch --experimental-strip-types src/server/main.ts",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build",
+    "build:server": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "start": "node dist/server/server/main.js"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.3.7",
+    "fastify": "^5.12.8",
+    "jose": "^6.2.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "ws": "^8.23.1"
+  }
+}
