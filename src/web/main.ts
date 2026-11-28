@@ -209,56 +209,22 @@ function frame(t: number) {
 requestAnimationFrame(frame);
 
 function resetLocalInput() {
-  clearMods();
   touchpad.reset();
 }
 
-// ---------------------------------------------------------- keys and mods
+// --------------------------------------------------------------------- keys
 
-const mods = new Set<Modifier>();
-const modButtons = document.querySelectorAll<HTMLButtonElement>("[data-mod]");
-function clearMods() {
-  mods.clear();
-  for (const b of modButtons) b.setAttribute("aria-pressed", "false");
+function sendKey(key: KeyName, mods: Modifier[] = []) {
+  send({ t: "key", key, mods });
 }
-for (const b of modButtons) {
-  b.addEventListener("click", () => {
-    const m = b.dataset.mod as Modifier;
-    if (mods.has(m)) mods.delete(m);
-    else mods.add(m);
-    b.setAttribute("aria-pressed", String(mods.has(m)));
-  });
-}
-
-function sendKey(key: KeyName, extra: Modifier[] = []) {
-  const all = new Set<Modifier>([...mods, ...extra]);
-  send({ t: "key", key, mods: [...all] });
-  clearMods();
-}
+// Buttons send a fixed key + modifiers, e.g. data-key="z" data-mods="cmd" for undo.
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-key]")) {
   const preset = (b.dataset.mods?.split(",").filter(Boolean) ?? []) as Modifier[];
   b.addEventListener("click", () => sendKey(b.dataset.key as KeyName, preset));
 }
 
-const PUNCT: Record<string, KeyName> = {
-  "-": "minus", "=": "equal", "[": "bracketLeft", "]": "bracketRight", "\\": "backslash",
-  ";": "semicolon", "'": "quote", ",": "comma", ".": "period", "/": "slash", "`": "grave", " ": "space",
-};
-function charToKey(ch: string): { key: KeyName; shift: boolean } | null {
-  if (/^[a-z0-9]$/.test(ch)) return { key: ch as KeyName, shift: false };
-  if (/^[A-Z]$/.test(ch)) return { key: ch.toLowerCase() as KeyName, shift: true };
-  const k = PUNCT[ch];
-  return k ? { key: k, shift: false } : null;
-}
-
 function typeText(text: string) {
   if (!text) return;
-  // With a modifier armed, a single mappable character becomes a shortcut (⌘C).
-  if (mods.size > 0 && [...text].length === 1) {
-    const k = charToKey(text);
-    if (k) return sendKey(k.key, k.shift ? ["shift"] : []);
-  }
-  clearMods();
   const chars = [...text];
   for (let i = 0; i < chars.length; i += MAX_TEXT_LENGTH / 2) {
     send({ t: "text", text: chars.slice(i, i + MAX_TEXT_LENGTH / 2).join("") });

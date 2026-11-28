@@ -98,13 +98,13 @@ other.
   System Settings → Keyboard → Keyboard Shortcuts → Mission Control, change
   them back or the swipes won't do anything.
 - **‹ Tab / Tab ›** switch to the previous/next tab (⌃⇧⇥ / ⌃⇥).
-- **⌃** is a one-shot modifier for the next key or character.
+- **⌘Z** undoes.
 - **STOP** releases everything and disconnects.
 
-iOS limits: the software keyboard can't send function keys or hold a
-modifier, so ⌃ is a one-shot button. Dictation and other IME input
+iOS limits: the software keyboard can't send function keys or modifiers,
+so shortcuts are dedicated buttons. Dictation and other IME input
 arrives when composition ends. Text is typed as Unicode, independent of the
-Mac's keyboard layout, but shortcuts (⌃ + letter) use US key positions.
+Mac's keyboard layout, but shortcut buttons (⌘Z) use US key positions.
 
 ## Operating
 
