@@ -1,4 +1,5 @@
 name: CI
+
 on:
   pull_request:
   push:
@@ -7,33 +8,55 @@ on:
 permissions:
   contents: read
 
+# Code from a PR only runs in containers (Swift can't, so it has its own job).
+# Every job checks out the PR's exact commit. See github.com/BooperNet/ci.
 jobs:
   node:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
-      - run: npm audit --omit=dev --audit-level=high
+    uses: BooperNet/ci/.github/workflows/node.yml@02f421c679eed92840a5c4698c8dc1e1c9c82181
+    with:
+      image: docker.io/library/node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+      script: npm run typecheck && npm test && npm run build
 
+  # macOS runners have no containers, so this runs the PR's code directly. A PR
+  # could fake this job's result, but not the others'. It has no secrets.
   swift:
     runs-on: macos-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: mac-agent
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - run: swift build
       - run: swift test
 
+  # Only built: the service needs secrets to start.
   container:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - run: podman build -t phone-remote:ci -f Containerfile .
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: podman build --pull=newer -t ci-image -f Containerfile .
+      - name: Runs as a non-root user
+        run: |
+          user=$(podman image inspect ci-image --format '{{.Config.User}}')
+          [[ "$user" =~ ^[1-9][0-9]*(:[1-9][0-9]*)?$ ]]
+
+  # The only check the ruleset requires. GitHub counts a skipped job as passing,
+  # so this one always runs, and needs every other job to succeed.
+  result:
+    if: always()
+    needs: [node, swift, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length > 0 and all(.[]; . == "success")' <<<"$RESULTS"
