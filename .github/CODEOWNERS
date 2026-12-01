@@ -1,0 +1,26 @@
+# Changes to these files need the owner's review, also in automatic merges:
+# they affect how code is checked, built or run, or what agents are told.
+/.github/              @bjornarfl
+Containerfile          @bjornarfl
+.containerignore       @bjornarfl
+.dockerignore          @bjornarfl
+/compose.yaml          @bjornarfl
+package.json           @bjornarfl
+package-lock.json      @bjornarfl
+.npmrc                 @bjornarfl
+Package.swift          @bjornarfl
+Package.resolved       @bjornarfl
+tsconfig*.json         @bjornarfl
+vite.config.*          @bjornarfl
+vitest.config.*        @bjornarfl
+CLAUDE.md              @bjornarfl
+AGENTS.md              @bjornarfl
+.mcp.json              @bjornarfl
+.claude/               @bjornarfl
+.vscode/               @bjornarfl
+/scripts/              @bjornarfl
+# This service controls the Mac: sign-in, the relay, and everything that runs
+# on the Mac.
+/src/server/           @bjornarfl
+/src/protocol.ts       @bjornarfl
+/mac-agent/            @bjornarfl
