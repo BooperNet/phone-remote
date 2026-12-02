@@ -1,9 +1,15 @@
 version: 2
+# Patch and minor npm and Actions updates are merged automatically by
+# workbench's Dependabot merge bot. The cooldown keeps brand-new releases out
+# for a week: compromised versions are usually caught and pulled by then.
+# Majors get their own PRs and wait for review.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       # One PR for all minor/patch bumps; majors still get their own PR.
       npm-minor-patch:
@@ -14,11 +20,15 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
-        patterns: ["*"]
+        update-types: [minor, patch]
