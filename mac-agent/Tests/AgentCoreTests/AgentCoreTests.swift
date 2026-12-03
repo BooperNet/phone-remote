@@ -44,6 +44,36 @@ private func d(_ s: String) throws -> ServiceMessage { try decodeServiceMessage(
     }
 }
 
+/// Golden vectors shared with the TypeScript tests (test/fixtures.test.ts).
+private func fixture<T: Decodable>(_ name: String, as: T.Type) throws -> T {
+    // .../mac-agent/Tests/AgentCoreTests/AgentCoreTests.swift -> repo root
+    var url = URL(fileURLWithPath: #filePath)
+    for _ in 0..<4 { url.deleteLastPathComponent() }
+    url.appendPathComponent("protocol/fixtures/\(name)")
+    return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+}
+
+@Suite struct SharedFixtureTests {
+    struct Vectors: Decodable { let valid: [String]; let invalid: [String] }
+
+    @Test func validFixturesDecode() throws {
+        for raw in try fixture("input-commands.json", as: Vectors.self).valid {
+            #expect(throws: Never.self) { try d(raw) }
+        }
+    }
+
+    @Test func invalidFixturesAreRejected() throws {
+        for raw in try fixture("input-commands.json", as: Vectors.self).invalid {
+            #expect(throws: DecodeError.self) { try d(raw) }
+        }
+    }
+
+    @Test func keyNamesMatchTypeScript() throws {
+        let names = try fixture("key-names.json", as: [String].self)
+        #expect(KeyName.allCases.map(\.rawValue) == names)
+    }
+}
+
 final class FakeSink: InputSink {
     var log: [String] = []
     func move(dx: Int, dy: Int, dragging: MouseButton?) { log.append("move \(dx) \(dy) \(dragging?.rawValue ?? "-")") }
