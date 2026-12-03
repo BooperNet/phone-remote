@@ -57,6 +57,11 @@ npm run build:web && npm run dev:server &
 AGENT_TOKEN=$T node scripts/smoke-local.mjs --fake-agent
 ```
 
+`AgentCore` builds on Linux, and there `swift test` runs only `AgentCoreTests`
+(the app target is macOS-only in `Package.swift`), e.g. in a `swift:6.0`
+container. The `BooperRemote` target and `mac-agent/scripts/test.sh` still need
+a Mac.
+
 Not covered outside macOS CI: the CoreGraphics injection itself
 (`CGInputSink`), the real cursor checks above, `style.css`, and the
 `Containerfile` (CI builds it with podman and checks the non-root user).

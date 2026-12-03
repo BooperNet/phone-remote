@@ -41,15 +41,27 @@ public func decodeServiceMessage(_ data: Data) throws -> ServiceMessage {
         let extra = Set(obj.keys).subtracting(keys.union(["t"]))
         if !extra.isEmpty { throw DecodeError.invalid("unexpected fields \(extra.sorted())") }
     }
+    // JSONSerialization yields NSNumber for numbers and booleans alike. On Linux
+    // `as? Bool` also succeeds for 0 and 1, so tell booleans apart by their
+    // Objective-C type encoding ("c"), as the Linux Foundation does for JSON true/false.
+    func isBool(_ v: Any?) -> Bool {
+        #if canImport(Darwin)
+        guard let n = v as? NSNumber else { return false }
+        return CFGetTypeID(n) == CFBooleanGetTypeID()
+        #else
+        guard let n = v as? NSNumber else { return false }
+        return String(cString: n.objCType) == "c"
+        #endif
+    }
     func int(_ k: String, _ limit: Int) throws -> Int {
         // JSONSerialization yields NSNumber; reject booleans and non-integers.
-        guard let n = obj[k] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+        guard !isBool(obj[k]), let n = obj[k] as? NSNumber,
               n.doubleValue == n.doubleValue.rounded(), abs(n.doubleValue) <= Double(limit)
         else { throw DecodeError.invalid(k) }
         return n.intValue
     }
     func bool(_ k: String) throws -> Bool {
-        guard let n = obj[k] as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() else { throw DecodeError.invalid(k) }
+        guard isBool(obj[k]), let n = obj[k] as? NSNumber else { throw DecodeError.invalid(k) }
         return n.boolValue
     }
     func button() throws -> MouseButton {
