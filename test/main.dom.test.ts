@@ -46,7 +46,10 @@ const $ = (id: string) => document.getElementById(id)!;
 
 async function boot() {
   vi.resetModules();
-  document.documentElement.innerHTML = html.replace(/<(script[\s\S]*?<\/script>|link[^>]*>)/g, "");
+  // Load the real page, minus the script (imported below) and stylesheet.
+  const page = new DOMParser().parseFromString(html, "text/html");
+  for (const el of page.querySelectorAll("script, link")) el.remove();
+  document.body.innerHTML = page.body.innerHTML;
   vi.stubGlobal("WebSocket", FakeSocket);
   vi.stubGlobal("requestAnimationFrame", () => 0);
   await import("../src/web/main.ts");
