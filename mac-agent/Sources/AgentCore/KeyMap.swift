@@ -23,3 +23,37 @@ public enum KeyName: String, Sendable, CaseIterable {
         }
     }
 }
+
+/// One event in the sequence a real keyboard produces for a shortcut.
+public enum KeyStep: Equatable, Sendable {
+    /// A modifier key changed state (flagsChanged); `held` is every modifier down afterwards.
+    case modifier(Modifier, down: Bool, held: [Modifier])
+    /// The key itself, with the modifiers held while it is pressed. `fn` and `numpad`
+    /// are the extra flags macOS sets for navigation and arrow keys.
+    case key(KeyName, down: Bool, held: [Modifier], fn: Bool, numpad: Bool)
+}
+
+/// Press requested modifiers (ctrl, alt, shift, cmd order), press and release the
+/// key, then release the modifiers in reverse. Flags on the key event alone
+/// leave a modifier "held" in the HID state, so the sequence must be explicit.
+/// CGInputSink executes this; it is pure so it can be tested without a Mac.
+public func keySequence(_ k: KeyName, mods: Set<Modifier>) -> [KeyStep] {
+    let order: [Modifier] = [.ctrl, .alt, .shift, .cmd]
+    let used = order.filter { mods.contains($0) }
+    let navigation: Set<KeyName> = [.left, .right, .up, .down, .home, .end, .pageUp, .pageDown, .forwardDelete]
+    let arrows: Set<KeyName> = [.left, .right, .up, .down]
+    var steps: [KeyStep] = []
+    var held: [Modifier] = []
+    for m in used {
+        held.append(m)
+        steps.append(.modifier(m, down: true, held: held))
+    }
+    for down in [true, false] {
+        steps.append(.key(k, down: down, held: held, fn: navigation.contains(k), numpad: arrows.contains(k)))
+    }
+    for m in used.reversed() {
+        held.removeAll { $0 == m }
+        steps.append(.modifier(m, down: false, held: held))
+    }
+    return steps
+}
