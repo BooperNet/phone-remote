@@ -37,8 +37,34 @@ has Accessibility permission and isn't paused.
 npm install
 npm test                 # vitest: protocol, relay, server integration
 npm run typecheck
+npm run test:coverage    # same, with a v8 coverage report
 mac-agent/scripts/test.sh  # Swift tests
 ```
+
+`npm test` also covers the browser wiring (`test/main.dom.test.ts` runs
+`src/web/main.ts` under happy-dom with a fake WebSocket) and checks the
+protocol against golden vectors in `protocol/fixtures/`, which the Swift tests
+load too. The modifier sequence for shortcuts is a pure function
+(`keySequence` in `KeyMap.swift`) with Swift unit tests.
+
+Without a Mac, the web, server and agent path can be checked with a fake agent
+(it does not move a cursor):
+
+```sh
+T=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+mkdir -p .dev && printf %s "$T" | sha256sum | cut -d' ' -f1 > .dev/agent-token.sha256
+npm run build:web && npm run dev:server &
+AGENT_TOKEN=$T node scripts/smoke-local.mjs --fake-agent
+```
+
+`AgentCore` builds on Linux, and there `swift test` runs only `AgentCoreTests`
+(the app target is macOS-only in `Package.swift`), e.g. in a `swift:6.0`
+container. The `BooperRemote` target and `mac-agent/scripts/test.sh` still need
+a Mac.
+
+Not covered outside macOS CI: the CoreGraphics injection itself
+(`CGInputSink`), the real cursor checks above, `style.css`, and the
+`Containerfile` (CI builds it with podman and checks the non-root user).
 
 Local end to end, without Cloudflare:
 
