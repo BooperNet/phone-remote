@@ -105,30 +105,30 @@ final class CGInputSink: InputSink {
         e?.post(tap: .cghidEventTap)
     }
 
+    private static func cgFlags(_ held: [Modifier]) -> CGEventFlags {
+        var f: CGEventFlags = []
+        for (m, _, flag) in modifierKeys where held.contains(m) { f.insert(flag) }
+        return f
+    }
+
     func key(_ k: KeyName, mods: Set<Modifier>) {
-        // Behave like a real keyboard: press the modifiers, press and release the
-        // key, then release the modifiers. Setting flags on the key event alone
-        // left the HID system state believing ⌃ was still held, which turned
-        // every later click into a ⌃-click (a right click).
-        let used = Self.modifierKeys.filter { mods.contains($0.0) }
-        var held: CGEventFlags = []
-        for (_, code, flag) in used {
-            held.insert(flag)
-            postModifier(code, down: true, flags: held)
-        }
-        var flags = held
-        if [.left, .right, .up, .down, .home, .end, .pageUp, .pageDown, .forwardDelete].contains(k) {
-            flags.insert(.maskSecondaryFn)
-            if [.left, .right, .up, .down].contains(k) { flags.insert(.maskNumericPad) }
-        }
-        for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(k.keyCode), keyDown: down)
-            e?.flags = flags
-            e?.post(tap: .cghidEventTap)
-        }
-        for (_, code, flag) in used.reversed() {
-            held.remove(flag)
-            postModifier(code, down: false, flags: held)
+        // Behave like a real keyboard (see keySequence): modifiers down, key down
+        // and up, modifiers up. Setting flags on the key event alone left the HID
+        // system state believing ⌃ was still held, which turned every later
+        // click into a ⌃-click (a right click).
+        for step in keySequence(k, mods: mods) {
+            switch step {
+            case .modifier(let m, let down, let held):
+                let code = Self.modifierKeys.first { $0.0 == m }!.1
+                postModifier(code, down: down, flags: Self.cgFlags(held))
+            case .key(let name, let down, let held, let fn, let numpad):
+                var flags = Self.cgFlags(held)
+                if fn { flags.insert(.maskSecondaryFn) }
+                if numpad { flags.insert(.maskNumericPad) }
+                let e = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(name.keyCode), keyDown: down)
+                e?.flags = flags
+                e?.post(tap: .cghidEventTap)
+            }
         }
     }
 

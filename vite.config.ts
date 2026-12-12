@@ -8,5 +8,9 @@ export default defineConfig({
     port: 5173,
     proxy: { "/ws": { target: "ws://127.0.0.1:8080", ws: true } },
   },
-  test: { root: ".", include: ["test/**/*.test.ts"] },
+  test: {
+    root: ".",
+    include: ["test/**/*.test.ts"],
+    environmentOptions: { happyDOM: { settings: { handleDisabledFileLoadingAsSuccess: true } } },
+  },
 });
