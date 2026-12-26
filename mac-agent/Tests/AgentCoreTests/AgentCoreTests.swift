@@ -44,6 +44,83 @@ private func d(_ s: String) throws -> ServiceMessage { try decodeServiceMessage(
     }
 }
 
+/// Golden vectors shared with the TypeScript tests (test/fixtures.test.ts).
+private func fixture<T: Decodable>(_ name: String, as: T.Type) throws -> T {
+    // .../mac-agent/Tests/AgentCoreTests/AgentCoreTests.swift -> repo root
+    var url = URL(fileURLWithPath: #filePath)
+    for _ in 0..<4 { url.deleteLastPathComponent() }
+    url.appendPathComponent("protocol/fixtures/\(name)")
+    return try JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+}
+
+@Suite struct SharedFixtureTests {
+    struct Vectors: Decodable { let valid: [String]; let invalid: [String] }
+
+    @Test func validFixturesDecode() throws {
+        for raw in try fixture("input-commands.json", as: Vectors.self).valid {
+            #expect(throws: Never.self) { try d(raw) }
+        }
+    }
+
+    @Test func invalidFixturesAreRejected() throws {
+        for raw in try fixture("input-commands.json", as: Vectors.self).invalid {
+            #expect(throws: DecodeError.self) { try d(raw) }
+        }
+    }
+
+    @Test func keyNamesMatchTypeScript() throws {
+        let names = try fixture("key-names.json", as: [String].self)
+        #expect(KeyName.allCases.map(\.rawValue) == names)
+    }
+}
+
+@Suite struct KeySequenceTests {
+    @Test func plainKeyHasNoModifierEvents() {
+        #expect(keySequence(.a, mods: []) == [
+            .key(.a, down: true, held: [], fn: false, numpad: false),
+            .key(.a, down: false, held: [], fn: false, numpad: false),
+        ])
+    }
+
+    @Test func modifiersGoDownThenKeyThenUpInReverse() {
+        #expect(keySequence(.escape, mods: [.cmd, .shift, .alt, .ctrl]) == [
+            .modifier(.ctrl, down: true, held: [.ctrl]),
+            .modifier(.alt, down: true, held: [.ctrl, .alt]),
+            .modifier(.shift, down: true, held: [.ctrl, .alt, .shift]),
+            .modifier(.cmd, down: true, held: [.ctrl, .alt, .shift, .cmd]),
+            .key(.escape, down: true, held: [.ctrl, .alt, .shift, .cmd], fn: false, numpad: false),
+            .key(.escape, down: false, held: [.ctrl, .alt, .shift, .cmd], fn: false, numpad: false),
+            .modifier(.cmd, down: false, held: [.ctrl, .alt, .shift]),
+            .modifier(.shift, down: false, held: [.ctrl, .alt]),
+            .modifier(.alt, down: false, held: [.ctrl]),
+            .modifier(.ctrl, down: false, held: []),
+        ])
+    }
+
+    @Test(arguments: [[], [Modifier.ctrl], [.cmd, .shift], [.ctrl, .alt, .shift, .cmd]] as [Set<Modifier>])
+    func everySequenceEndsWithNothingHeld(_ mods: Set<Modifier>) {
+        for k in KeyName.allCases {
+            let steps = keySequence(k, mods: mods)
+            var down: Set<Modifier> = []
+            for s in steps {
+                switch s {
+                case .modifier(let m, let isDown, let held):
+                    if isDown { down.insert(m) } else { down.remove(m) }
+                    #expect(Set(held) == down)
+                case .key(_, _, let held, _, _):
+                    #expect(Set(held) == down)
+                }
+            }
+            #expect(down.isEmpty)
+        }
+    }
+
+    @Test func navigationKeysCarryFnAndArrowsNumpad() {
+        #expect(keySequence(.left, mods: []).first == .key(.left, down: true, held: [], fn: true, numpad: true))
+        #expect(keySequence(.home, mods: []).first == .key(.home, down: true, held: [], fn: true, numpad: false))
+    }
+}
+
 final class FakeSink: InputSink {
     var log: [String] = []
     func move(dx: Int, dy: Int, dragging: MouseButton?) { log.append("move \(dx) \(dy) \(dragging?.rawValue ?? "-")") }

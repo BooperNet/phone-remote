@@ -50,3 +50,8 @@ non-obvious working conventions.
 - The agent's Accessibility grant is tied to the *BooperNet Local* signature.
   Don't change the bundle identifier or the signing identity casually: that
   resets the user's permission.
+
+- Shared protocol golden vectors live in `protocol/fixtures/*.json`, loaded by
+  both `test/fixtures.test.ts` and the Swift `SharedFixtureTests`. When you
+  change the protocol or key list, update the fixtures. `npm run test:coverage`
+  reports vitest coverage.

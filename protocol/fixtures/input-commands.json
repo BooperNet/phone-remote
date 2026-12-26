@@ -1,0 +1,33 @@
+{
+  "comment": "Frames the service forwards to the agent. Shared by test/fixtures.test.ts (zod InputCommand) and AgentCoreTests (decodeServiceMessage). Each entry is a raw frame string. Edit both sides together.",
+  "valid": [
+    "{\"t\":\"move\",\"dx\":3,\"dy\":-4}",
+    "{\"t\":\"move\",\"dx\":-1000,\"dy\":1000}",
+    "{\"t\":\"button\",\"button\":\"left\",\"down\":true}",
+    "{\"t\":\"click\",\"button\":\"right\",\"count\":2}",
+    "{\"t\":\"scroll\",\"dx\":0,\"dy\":-2000}",
+    "{\"t\":\"text\",\"text\":\"héllo 👋\"}",
+    "{\"t\":\"key\",\"key\":\"c\",\"mods\":[\"cmd\"]}",
+    "{\"t\":\"key\",\"key\":\"0\",\"mods\":[]}",
+    "{\"t\":\"key\",\"key\":\"pageDown\",\"mods\":[\"cmd\",\"shift\",\"alt\",\"ctrl\"]}",
+    "{\"t\":\"release\"}"
+  ],
+  "invalid": [
+    "{\"t\":\"exec\",\"cmd\":\"ls\"}",
+    "{\"t\":\"move\",\"dx\":1,\"dy\":1,\"x\":1}",
+    "{\"t\":\"move\",\"dx\":1001,\"dy\":0}",
+    "{\"t\":\"move\",\"dx\":1.5,\"dy\":0}",
+    "{\"t\":\"move\",\"dx\":true,\"dy\":0}",
+    "{\"t\":\"button\",\"button\":\"left\"}",
+    "{\"t\":\"click\",\"button\":\"left\",\"count\":0}",
+    "{\"t\":\"click\",\"button\":\"left\",\"count\":3}",
+    "{\"t\":\"click\",\"button\":\"middle\",\"count\":1}",
+    "{\"t\":\"scroll\",\"dx\":2001,\"dy\":0}",
+    "{\"t\":\"text\",\"text\":\"a\\nb\"}",
+    "{\"t\":\"text\",\"text\":\"\"}",
+    "{\"t\":\"key\",\"key\":\"f13\",\"mods\":[]}",
+    "{\"t\":\"key\",\"key\":\"a\",\"mods\":[\"cmd\",\"cmd\"]}",
+    "{\"t\":\"key\",\"key\":\"a\"}",
+    "not json"
+  ]
+}

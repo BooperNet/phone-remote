@@ -10,3 +10,4 @@ mac-agent/build/
 *.pem
 .DS_Store
 .dev/
+coverage/
